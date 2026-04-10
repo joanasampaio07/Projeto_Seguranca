@@ -1,0 +1,53 @@
+<Sysmon schemaversion="4.82">
+  <!-- METATRON SYSMON CONFIG - FIEPE SECURITY -->
+  <!-- Optimized for Windows Servers monitoring Lateral Movement, RDP and Persistence -->
+  
+  <HashAlgorithms>md5,sha256</HashAlgorithms>
+  <CheckRevocation/>
+
+  <EventFiltering>
+    <!-- Event ID 1: Process Creation -->
+    <RuleGroup name="Process Creation" groupRelation="or">
+      <ProcessCreate onmatch="include">
+        <Image condition="contains">powershell.exe</Image>
+        <Image condition="contains">cmd.exe</Image>
+        <Image condition="contains">wscript.exe</Image>
+        <Image condition="contains">cscript.exe</Image>
+        <Image condition="contains">mshta.exe</Image>
+        <Image condition="contains">schtasks.exe</Image>
+        <Image condition="contains">sc.exe</Image>
+        <ParentImage condition="contains">wmiprvse.exe</ParentImage>
+      </ProcessCreate>
+    </RuleGroup>
+
+    <!-- Event ID 3: Network Connection -->
+    <RuleGroup name="Network Connection" groupRelation="or">
+      <NetworkConnect onmatch="include">
+        <DestinationPort condition="is">445</DestinationPort> <!-- SMB -->
+        <DestinationPort condition="is">3389</DestinationPort> <!-- RDP -->
+        <DestinationPort condition="is">5985</DestinationPort> <!-- WinRM -->
+        <DestinationPort condition="is">1433</DestinationPort> <!-- SQL -->
+        <Image condition="contains">powershell.exe</Image>
+      </NetworkConnect>
+    </RuleGroup>
+
+    <!-- Event ID 11: File Create -->
+    <RuleGroup name="File Create" groupRelation="or">
+      <FileCreate onmatch="include">
+        <TargetFilename condition="contains">\Startup\</TargetFilename>
+        <TargetFilename condition="end with">.exe</TargetFilename>
+        <TargetFilename condition="end with">.ps1</TargetFilename>
+        <TargetFilename condition="end with">.bat</TargetFilename>
+      </FileCreate>
+    </RuleGroup>
+
+    <!-- Event ID 12, 13, 14: Registry Event -->
+    <RuleGroup name="Registry Events" groupRelation="or">
+      <RegistryEvent onmatch="include">
+        <TargetObject condition="contains">\CurrentVersion\Run</TargetObject>
+        <TargetObject condition="contains">\CurrentVersion\RunOnce</TargetObject>
+        <TargetObject condition="contains">\Group Policy\Scripts</TargetObject>
+      </RegistryEvent>
+    </RuleGroup>
+  </EventFiltering>
+</Sysmon>

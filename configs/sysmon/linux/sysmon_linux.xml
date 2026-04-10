@@ -1,0 +1,37 @@
+<Sysmon schemaversion="4.81">
+  <!-- METATRON SYSMON FOR LINUX - FIEPE SECURITY -->
+  <!-- Monitoring Web Servers and Database instances -->
+  <HashAlgorithms>sha256</HashAlgorithms>
+  <EventFiltering>
+    <!-- Event ID 1: ProcessCreate -->
+    <RuleGroup name="Process Creation" groupRelation="or">
+      <ProcessCreate onmatch="include">
+        <Image condition="contains">/bin/bash</Image>
+        <Image condition="contains">/usr/bin/python</Image>
+        <Image condition="contains">/usr/bin/perl</Image>
+        <Image condition="contains">/usr/bin/curl</Image>
+        <Image condition="contains">/usr/bin/wget</Image>
+        <Image condition="contains">/usr/bin/nc</Image>
+        <Image condition="contains">/usr/bin/nmap</Image>
+      </ProcessCreate>
+    </RuleGroup>
+
+    <!-- Event ID 11: FileCreate -->
+    <RuleGroup name="File Creation" groupRelation="or">
+      <FileCreate onmatch="include">
+        <TargetFilename condition="contains">/var/www/html</TargetFilename>
+        <TargetFilename condition="contains">/etc/cron.</TargetFilename>
+        <TargetFilename condition="contains">/root/.ssh</TargetFilename>
+      </FileCreate>
+    </RuleGroup>
+
+    <!-- Event ID 3: NetworkConnection -->
+    <RuleGroup name="Network Connection" groupRelation="or">
+      <NetworkConnect onmatch="include">
+        <DestinationPort condition="is">443</DestinationPort>
+        <DestinationPort condition="is">3306</DestinationPort>
+        <DestinationPort condition="is">1433</DestinationPort>
+      </NetworkConnect>
+    </RuleGroup>
+  </EventFiltering>
+</Sysmon>
